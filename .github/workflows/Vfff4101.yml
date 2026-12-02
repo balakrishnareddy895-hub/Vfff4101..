@@ -97,11 +97,7 @@ jobs:
               s = s[:m.start(1)] + ", ".join(ot + oc) + s[m.end(1):]
           lines = s.splitlines()
           L = lines[1104]
-          pb = L.rfind("PremiumButton")
-          if pb != -1:
-              b1 = L.find("{", pb)
-              if b1 != -1 and "onClick" not in L[pb:b1]:
-                  lines[1104] = L[:b1].rstrip() + ", onClick = " + L[b1:]
+          lines[1104] = re.sub(r"(\{[^{}]*\})\s*,\s*(true|false)\s*\)", r"\2, \1)", L)
           p.write_text("\n".join(lines) + "\n", encoding="utf-8")
           EOF
 
