@@ -63,16 +63,9 @@ jobs:
               s = s[:m.start(1)] + ", ".join(ot + oc) + s[m.end(1):]
           lines = s.splitlines()
           L = lines[1104]
-          pb = L.find("PremiumButton")
+          pb = L.rfind("PremiumButton")
           b1 = L.find("{", pb)
-          d, b2 = 1, b1 + 1
-          while b2 < len(L) and d > 0:
-              d += (1 if L[b2] == "{" else (-1 if L[b2] == "}" else 0))
-              b2 += 1
-          tail = L[b2:]
-          b_val = "true" if "true" in tail else "false"
-          end_paren = L.find(")", b2)
-          lines[1104] = L[:b1] + f"secondary = {b_val}, onClick = " + L[b1:b2] + L[end_paren:]
+          lines[1104] = L[:b1] + "onClick = " + L[b1:]
           p.write_text("\n".join(lines) + "\n", encoding="utf-8")
           EOF
 
