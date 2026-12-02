@@ -97,21 +97,11 @@ jobs:
               s = s[:m.start(1)] + ", ".join(ot + oc) + s[m.end(1):]
           lines = s.splitlines()
           L = lines[1104]
-          if len(L) >= 190 and L[189] == "{":
-              lines[1104] = L[:189] + "onClick = " + L[189:]
-          else:
-              pb = L.rfind("PremiumButton(")
-              if pb != -1:
-                  depth = 0
-                  for i in range(pb + len("PremiumButton"), len(L)):
-                      ch = L[i]
-                      if ch in "([{":
-                          if ch == "{" and depth == 1 and "onClick" not in L[pb:i]:
-                              lines[1104] = L[:i] + "onClick = " + L[i:]
-                              break
-                          depth += 1
-                      elif ch in ")]}":
-                          depth -= 1
+          print("BEFORE 1105:", repr(L[170:220]))
+          idx = L.find("{", 185)
+          if idx != -1 and "onClick" not in L[180:idx]:
+              lines[1104] = L[:idx] + "onClick = " + L[idx:]
+          print("AFTER  1105:", repr(lines[1104][170:230]))
           p.write_text("\n".join(lines) + "\n", encoding="utf-8")
           EOF
 
