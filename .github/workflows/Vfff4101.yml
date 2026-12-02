@@ -82,6 +82,22 @@ jobs:
           EOF
           fi
 
+      - name: Fix PremiumButton parameter order in MainActivity.kt
+        working-directory: ${{ steps.paths.outputs.root }}
+        run: |
+          python3 - << 'EOF'
+          import re, pathlib
+          p = pathlib.Path("app/src/main/java/com/vynzo/social/MainActivity.kt")
+          s = p.read_text(encoding="utf-8")
+          m = re.search(r"fun\s+PremiumButton\s*\(([^()]*\(\)\s*->\s*Unit[^()]*)\)", s)
+          if m:
+              parts = [x.strip() for x in m.group(1).split(",") if x.strip()]
+              oc = [x for x in parts if "onClick" in x]
+              ot = [x for x in parts if "onClick" not in x]
+              s = s[:m.start(1)] + ", ".join(ot + oc) + s[m.end(1):]
+              p.write_text(s, encoding="utf-8")
+          EOF
+
       - uses: actions/setup-java@v4
         with:
           java-version: '17'
