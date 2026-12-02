@@ -131,6 +131,7 @@ jobs:
   supabase-deploy:
     name: Deploy Supabase Backend
     needs: security-scan
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -148,10 +149,9 @@ jobs:
 
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 2.22.6
 
       - name: Push DB & Deploy Functions
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         working-directory: ${{ steps.backend.outputs.dir }}
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
