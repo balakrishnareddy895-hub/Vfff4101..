@@ -97,7 +97,21 @@ jobs:
               s = s[:m.start(1)] + ", ".join(ot + oc) + s[m.end(1):]
           lines = s.splitlines()
           L = lines[1104]
-          lines[1104] = re.sub(r"(\{[^{}]*\})\s*,\s*(true|false)\s*\)", r"\2, \1)", L)
+          if len(L) >= 190 and L[189] == "{":
+              lines[1104] = L[:189] + "onClick = " + L[189:]
+          else:
+              pb = L.rfind("PremiumButton(")
+              if pb != -1:
+                  depth = 0
+                  for i in range(pb + len("PremiumButton"), len(L)):
+                      ch = L[i]
+                      if ch in "([{":
+                          if ch == "{" and depth == 1 and "onClick" not in L[pb:i]:
+                              lines[1104] = L[:i] + "onClick = " + L[i:]
+                              break
+                          depth += 1
+                      elif ch in ")]}":
+                          depth -= 1
           p.write_text("\n".join(lines) + "\n", encoding="utf-8")
           EOF
 
